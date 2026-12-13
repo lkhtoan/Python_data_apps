@@ -46,15 +46,14 @@ def load_config():
     if not CONFIG_PATH.exists():
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
             json.dump(DEFAULT_CONFIG, f, ensure_ascii=False, indent=4)
-        return DEFAULT_CONFIG
+        return DEFAULT_CONFIG, None
     try:
         with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+            return json.load(f), None
     except Exception as e:
-        st.error(f"Lỗi đọc file cấu hình config.json: {e}. Đang dùng cấu hình mặc định.")
-        return DEFAULT_CONFIG
+        return DEFAULT_CONFIG, f"Lỗi đọc file cấu hình config.json: {e}. Đang dùng cấu hình mặc định."
 
-CONFIG = load_config()
+CONFIG, CONFIG_ERROR = load_config()
 APP_CFG = CONFIG["app_settings"]
 SCHEMA_CFG = CONFIG["schema"]
 STYLE_CFG = CONFIG["excel_style"]
@@ -70,6 +69,9 @@ st.set_page_config(
     page_icon=APP_CFG["page_icon"],
     layout="wide"
 )
+
+if CONFIG_ERROR:
+    st.error(CONFIG_ERROR)
 
 # ==========================================
 # 3. CÁC HÀM XỬ LÝ DỮ LIỆU & OPENPYXL
@@ -95,8 +97,10 @@ def doc_va_chuan_hoa_file(uploaded_file):
             except UnicodeDecodeError:
                 uploaded_file.seek(0)
                 df = pd.read_csv(uploaded_file, encoding="latin1")
-        else:
+        elif file_name.lower().endswith(".xlsx"):
             df = pd.read_excel(uploaded_file, engine="openpyxl")
+        else:
+            df = pd.read_excel(uploaded_file)
 
         if df.empty:
             return None, "Cảnh báo", "File rỗng, không có dữ liệu."
@@ -248,3 +252,6 @@ if df_master is not None and not df_master.empty:
     with tab3:
         st.caption(f"Đang đọc cấu hình từ: `{CONFIG_PATH}`")
         st.json(CONFIG)
+elif not df_log.empty:
+    st.warning("Không có file hợp lệ nào được nạp. Xem nhật ký đối soát bên dưới:")
+    st.dataframe(df_log, use_container_width=True, hide_index=True)

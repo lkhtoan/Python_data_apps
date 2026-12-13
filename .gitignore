@@ -7,10 +7,12 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-# File tạm của Excel khi đang mở, thư mục chứa file của Excel
-~$*.xlsx
+# File tạm của Office/Excel & dữ liệu bảng tính, nén
+~$*
 *.xlsx
+*.xls
 *.csv
+*.zip
 xlsx/
 
 # Thư mục dữ liệu tự sinh từ các bài thực hành (tự tạo lại khi chạy code)
@@ -18,11 +20,20 @@ du_lieu_chi_nhanh/
 du_lieu_nang_cao/
 bao_cao_tach_don_vi/
 
+# File build & đóng gói PyInstaller (giữ lại build_app.spec vì là file cấu hình build)
+build/
+dist/
+*.exe
+
 # File log tự sinh khi chạy chương trình
 *.log
 
-# Log và cấu hình máy cá nhân
+# Biến môi trường, log và cấu hình máy cá nhân
+.env
 logs/
 .DS_Store
+Thumbs.db
+desktop.ini
 .vscode/
+.idea/
 
